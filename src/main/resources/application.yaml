@@ -13,3 +13,7 @@ spring:
     driverClassName: com.mysql.cj.jdbc.Driver
     username: root
     password: gage2505
+
+jwt:
+  secret:
+    key: 34E1MkzXkl0dkZ23IEpk1xnBncCJ4j3IZOrQw82atZPMU96VRXHfnsb2K+SSHEaM
