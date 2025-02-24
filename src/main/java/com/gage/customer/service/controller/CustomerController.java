@@ -4,6 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gage.customer.service.persistence.entity.CustomerEntity;
 import com.gage.customer.service.service.CustomerService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,11 +27,13 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/customers")
 @AllArgsConstructor
+@Tag(name = "Clientes", description = "API para gestionar clientes")
 public class CustomerController {
 
     private CustomerService customerService;
 
     @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'GUEST')")
+    @Operation(summary = "Listar todos los clientes opcionalmente puede filtrar por region")
     @GetMapping
     public ResponseEntity<List<CustomerEntity>> listAllCustomers(@RequestParam(name = "regionId" , required = false) Long regionId ) {
         List<CustomerEntity> customers;
@@ -46,6 +52,11 @@ public class CustomerController {
         return  ResponseEntity.ok(customers);
     }
 
+    @Operation(summary = "Obtener un cliente por ID")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Cliente encontrado"),
+            @ApiResponse(responseCode = "404", description = "Cliente no encontrado")
+    })
     @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'GUEST')")
     @GetMapping(value = "/{id}")
     public ResponseEntity<CustomerEntity> getCustomer(@PathVariable("id") long id) {
@@ -59,6 +70,8 @@ public class CustomerController {
     }
 
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @Operation(summary = "Crear un nuevo cliente")
+    @ApiResponse(responseCode = "201", description = "Cliente creado exitosamente")
     @PostMapping
     public ResponseEntity<CustomerEntity> createCustomer(@Valid @RequestBody CustomerEntity customer, BindingResult result) {
         log.info("Creating Customer : {}", customer);
@@ -73,6 +86,11 @@ public class CustomerController {
 
 
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @Operation(summary = "Actualizar un cliente")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Cliente actualizado exitosamente"),
+            @ApiResponse(responseCode = "404", description = "Cliente no encontrado")
+    })
     @PutMapping(value = "/{id}")
     public ResponseEntity<?> updateCustomer(@PathVariable("id") long id, @RequestBody CustomerEntity customer) {
         log.info("Updating Customer with id {}", id);
@@ -89,6 +107,11 @@ public class CustomerController {
     }
 
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @Operation(summary = "Eliminar un cliente")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Cliente eliminado exitosamente"),
+            @ApiResponse(responseCode = "404", description = "Cliente no encontrado")
+    })
     @DeleteMapping(value = "/{id}")
     public ResponseEntity<CustomerEntity> deleteCustomer(@PathVariable("id") long id) {
         log.info("Fetching & Deleting Customer with id {}", id);
