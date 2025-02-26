@@ -18,6 +18,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +33,7 @@ public class CustomerController {
 
     private CustomerService customerService;
 
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'GUEST')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
     @Operation(summary = "Listar todos los clientes opcionalmente puede filtrar por region")
     @GetMapping
     public ResponseEntity<List<CustomerEntity>> listAllCustomers(@RequestParam(name = "regionId" , required = false) Long regionId ) {
@@ -57,7 +58,7 @@ public class CustomerController {
             @ApiResponse(responseCode = "200", description = "Cliente encontrado"),
             @ApiResponse(responseCode = "404", description = "Cliente no encontrado")
     })
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'GUEST')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
     @GetMapping(value = "/{id}")
     public ResponseEntity<CustomerEntity> getCustomer(@PathVariable("id") long id) {
         log.info("Fetching Customer with id {}", id);
@@ -69,7 +70,7 @@ public class CustomerController {
         return  ResponseEntity.ok(customer);
     }
 
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
     @Operation(summary = "Crear un nuevo cliente")
     @ApiResponse(responseCode = "201", description = "Cliente creado exitosamente")
     @PostMapping
@@ -85,7 +86,7 @@ public class CustomerController {
     }
 
 
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
     @Operation(summary = "Actualizar un cliente")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Cliente actualizado exitosamente"),
@@ -106,7 +107,7 @@ public class CustomerController {
         return  ResponseEntity.ok(currentCustomer);
     }
 
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
     @Operation(summary = "Eliminar un cliente")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Cliente eliminado exitosamente"),
