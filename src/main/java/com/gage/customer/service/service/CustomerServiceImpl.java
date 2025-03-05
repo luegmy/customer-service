@@ -1,69 +1,72 @@
 package com.gage.customer.service.service;
 
+import com.gage.customer.service.dto.CustomerDTO;
+import com.gage.customer.service.exception.CustomerAlreadyExistsException;
+import com.gage.customer.service.exception.NoFoundCustomerException;
+import com.gage.customer.service.mapper.CustomerMapper;
 import com.gage.customer.service.persistence.entity.CustomerEntity;
-import com.gage.customer.service.persistence.entity.RegionEntity;
 import com.gage.customer.service.persistence.repository.CustomerRepository;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class CustomerServiceImpl implements CustomerService {
 
-    private CustomerRepository customerRepository;
+    private final CustomerRepository customerRepository;
+    private final CustomerMapper mapper;
 
     @Override
-    public List<CustomerEntity> findCustomerAll() {
-        return customerRepository.findAll();
+    public List<CustomerDTO> findCustomerAll() {
+        return customerRepository.findAll().stream()
+                .map(mapper::toCustomerDTO)
+                .toList();
     }
 
     @Override
-    public List<CustomerEntity> findCustomersByRegion(Long idRegion) {
-        return customerRepository.findByRegionId(idRegion);
+    public List<CustomerDTO> findCustomersByRegion(Long idRegion) {
+        return customerRepository.findByRegionId(idRegion).stream()
+                .map(mapper::toCustomerDTO)
+                .toList();
     }
 
     @Override
-    public CustomerEntity createCustomer(CustomerEntity customer) {
-
-        var numberId=customer.getNumberID();
-        CustomerEntity customerDB = customerRepository.findByNumberID ( numberId);
-        if (customerDB != null){
-            return  customerDB;
-        }
-
-        customer.setState("CREATED");
-        customerDB = customerRepository.save ( customer );
-        return customerDB;
+    public void createCustomer(CustomerDTO customer) {
+        this.getCustomerByNumberId(customer.getNumberId());
+        customerRepository.save(mapper.toCustomerEntity(customer));
     }
 
     @Override
-    public CustomerEntity updateCustomer(CustomerEntity customer) {
-        CustomerEntity customerDB = getCustomer(customer.getId());
-        if (customerDB == null){
-            return  null;
-        }
-        customerDB.setFirstName(customer.getFirstName());
-        customerDB.setLastName(customer.getLastName());
-        customerDB.setEmail(customer.getEmail());
-        customerDB.setPhotoUrl(customer.getPhotoUrl());
-
-        return  customerRepository.save(customerDB);
+    public CustomerDTO updateCustomer(CustomerDTO customer, Long id) {
+        CustomerEntity customerEntity = this.getCustomerById(id);
+        mapper.updateEntityFromDto(customer, customerEntity);
+        customerRepository.save(customerEntity);
+        return mapper.toCustomerDTO(customerEntity);
     }
 
     @Override
-    public CustomerEntity deleteCustomer(CustomerEntity customer) {
-        CustomerEntity customerDB = getCustomer(customer.getId());
-        if (customerDB ==null){
-            return  null;
-        }
-        customer.setState("DELETED");
-        return customerRepository.save(customer);
+    public void deleteCustomer(Long id) {
+        this.getCustomerById(id);
+        customerRepository.deleteById(id);
     }
 
     @Override
-    public CustomerEntity getCustomer(Long id) {
-        return  customerRepository.findById(id).orElse(null);
+    public CustomerDTO getCustomer(Long id) {
+        return mapper.toCustomerDTO(this.getCustomerById(id));
+    }
+
+    private CustomerEntity getCustomerById(Long id) {
+        return customerRepository.findById(id).orElseThrow(() ->
+                new NoFoundCustomerException("No found customer", HttpStatus.NOT_FOUND));
+    }
+
+    private void getCustomerByNumberId(String numberId) {
+        customerRepository.findByNumberId(numberId)
+                .ifPresent(customerEntity -> {
+                    throw new CustomerAlreadyExistsException("Customer exists",HttpStatus.CONFLICT);
+                });
     }
 }

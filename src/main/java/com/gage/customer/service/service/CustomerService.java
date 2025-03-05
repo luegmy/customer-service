@@ -1,21 +1,20 @@
 package com.gage.customer.service.service;
 
-import com.gage.customer.service.persistence.entity.CustomerEntity;
-import com.gage.customer.service.persistence.entity.RegionEntity;
+import com.gage.customer.service.dto.CustomerDTO;
 
 import java.util.List;
 
- public interface CustomerService {
+public interface CustomerService {
 
-     List<CustomerEntity> findCustomerAll();
+    List<CustomerDTO> findCustomerAll();
 
-     List<CustomerEntity> findCustomersByRegion(Long idRegion);
+    List<CustomerDTO> findCustomersByRegion(Long idRegion);
 
-     CustomerEntity createCustomer(CustomerEntity customer);
+    void createCustomer(CustomerDTO customer);
 
-     CustomerEntity updateCustomer(CustomerEntity customer);
+    CustomerDTO updateCustomer(CustomerDTO customer, Long id);
 
-     CustomerEntity deleteCustomer(CustomerEntity customer);
+    void deleteCustomer(Long id);
 
-     CustomerEntity getCustomer(Long id);
- }
+    CustomerDTO getCustomer(Long id);
+}
