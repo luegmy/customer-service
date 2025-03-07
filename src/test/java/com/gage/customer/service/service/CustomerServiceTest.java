@@ -7,6 +7,7 @@ import com.gage.customer.service.exception.NoFoundCustomerException;
 import com.gage.customer.service.mapper.CustomerMapper;
 import com.gage.customer.service.persistence.entity.CustomerEntity;
 import com.gage.customer.service.persistence.repository.CustomerRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,15 +19,10 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CustomerServiceTest extends CustomerAbstractTest {
-
-    CustomerServiceTest() throws Exception {
-    }
 
     @Mock
     CustomerRepository customerRepository;
@@ -37,9 +33,14 @@ class CustomerServiceTest extends CustomerAbstractTest {
     @InjectMocks
     CustomerServiceImpl customerService;
 
+    private CustomerDTO customerDTO;
+    private CustomerEntity customerEntity;
 
-    CustomerDTO customerDTO = convertToObject("/customer.json", CustomerDTO.class);
-    CustomerEntity customerEntity = convertToObject("/customer.json", CustomerEntity.class);
+    @BeforeEach
+    void setUp() throws Exception {
+        customerDTO = convertToObject("customer.json", CustomerDTO.class);
+        customerEntity = convertToObject("customer.json", CustomerEntity.class);
+    }
 
 
     @Test
@@ -114,7 +115,7 @@ class CustomerServiceTest extends CustomerAbstractTest {
         when(customerRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         NoFoundCustomerException exception = assertThrows(NoFoundCustomerException.class,
-                () -> customerService.updateCustomer(new CustomerDTO(),anyLong()));
+                () -> customerService.updateCustomer(customerDTO,1L));
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
         verify(customerRepository, never()).save(any(CustomerEntity.class));
