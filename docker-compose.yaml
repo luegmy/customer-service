@@ -1,7 +1,7 @@
 services:
   customer-service:
     build: .
-    image: customer-service:1.0.0
+    image: jneyralo/customer-service:1.1.0
     container_name: app-customer
     restart: always
     environment:
@@ -16,3 +16,4 @@ services:
 networks:
   mi_red_compartida:
     external: true
+

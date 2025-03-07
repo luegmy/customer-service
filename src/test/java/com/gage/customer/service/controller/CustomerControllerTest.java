@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gage.customer.service.CustomerAbstractTest;
 import com.gage.customer.service.dto.CustomerDTO;
 import com.gage.customer.service.service.CustomerService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -31,9 +32,11 @@ class CustomerControllerTest extends CustomerAbstractTest {
     @MockitoBean
     CustomerService customerService;
 
-    CustomerDTO customerDTO = convertToObject("/customer.json", CustomerDTO.class);
+    private CustomerDTO customerDTO;
 
-    CustomerControllerTest() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
+        customerDTO = convertToObject("customer.json", CustomerDTO.class);
     }
 
     @Test
