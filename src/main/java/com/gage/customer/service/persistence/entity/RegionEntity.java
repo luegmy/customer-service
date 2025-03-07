@@ -19,6 +19,11 @@ public class RegionEntity {
     private Long id;
     private String name;
 
+    public RegionEntity(RegionEntity other) {
+        this.id = other.getId();
+        this.name = other.getName();
+    }
+
     public RegionEntity(String name) {
         this.name = name;
     }

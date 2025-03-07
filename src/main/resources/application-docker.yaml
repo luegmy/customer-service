@@ -9,11 +9,16 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
   datasource:
-    url: jdbc:mysql://db:3306/bd_customer?createDatabaseIfNotExist=true
+    url: jdbc:mysql://localhost:3306/bd_customer?createDatabaseIfNotExist=true
     driverClassName: com.mysql.cj.jdbc.Driver
     username: root
     password: gage2505
 
-jwt:
-  secret:
-    key: 34E1MkzXkl0dkZ23IEpk1xnBncCJ4j3IZOrQw82atZPMU96VRXHfnsb2K+SSHEaM
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://127.0.0.1:9000
+
+server:
+  port: 8081
