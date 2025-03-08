@@ -2,21 +2,33 @@ package com.gage.customer.service;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.Objects;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
+@ExtendWith(MockitoExtension.class)
 public abstract class CustomerAbstractTest {
 
   public <T> T convertToObject(String pathJson, Class<T> tclass) throws Exception {
-    String jsonRequest = getJsonFromPath(pathJson);
+
     ObjectMapper mapper = new ObjectMapper();
-    return mapper.readValue(jsonRequest, tclass);
+    mapper.registerModule(new Jdk8Module());
+    mapper.registerModule(new JavaTimeModule());
+    return mapper.readValue(getJsonFromPath(pathJson), tclass);
   }
 
   private String getJsonFromPath(String pathJson) throws Exception {
-    return new String(Files.readAllBytes(Paths.get(Objects.requireNonNull(getClass()
-            .getResource(pathJson)).toURI())));
+
+    InputStream inputStream = getClass().getClassLoader().getResourceAsStream(pathJson);
+
+    if (inputStream == null) {
+      throw new IllegalArgumentException("No se encontró el archivo JSON en: " + pathJson);
+    }
+
+    return new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
   }
 }
