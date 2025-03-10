@@ -6,7 +6,9 @@ import com.gage.customer.service.exception.CustomerAlreadyExistsException;
 import com.gage.customer.service.exception.NoFoundCustomerException;
 import com.gage.customer.service.mapper.CustomerMapper;
 import com.gage.customer.service.persistence.entity.CustomerEntity;
+import com.gage.customer.service.persistence.entity.RegionEntity;
 import com.gage.customer.service.persistence.repository.CustomerRepository;
+import com.gage.customer.service.persistence.repository.RegionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +30,9 @@ class CustomerServiceTest extends CustomerAbstractTest {
     CustomerRepository customerRepository;
 
     @Mock
+    RegionRepository regionRepository;
+
+    @Mock
     CustomerMapper mapper;
 
     @InjectMocks
@@ -47,6 +52,7 @@ class CustomerServiceTest extends CustomerAbstractTest {
     void createCustomer_WhenCustomerDoesNotExist_ThenShouldSaveCustomer() {
         when(customerRepository.findByNumberId(anyString())).thenReturn(Optional.empty());
         when(mapper.toCustomerEntity(any(CustomerDTO.class))).thenReturn(customerEntity);
+        when(regionRepository.findByName(anyString())).thenReturn(Optional.of(new RegionEntity("Latinoamérica")));
         when(customerRepository.save(any(CustomerEntity.class))).thenReturn(customerEntity);
 
         customerService.createCustomer(customerDTO);
