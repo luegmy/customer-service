@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -27,8 +26,7 @@ import java.util.List;
 public class CustomerController {
 
     private final CustomerService customerService;
-
-    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
+    
     @Operation(summary = "Listar todos los clientes opcionalmente puede filtrar por region")
     @GetMapping
     public ResponseEntity<List<CustomerDTO>> listAllCustomers(
@@ -45,14 +43,14 @@ public class CustomerController {
             @ApiResponse(responseCode = "200", description = "Cliente encontrado"),
             @ApiResponse(responseCode = "404", description = "Cliente no encontrado")
     })
-    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
+    
     @GetMapping(value = "/{id}")
     public ResponseEntity<CustomerDTO> getCustomer(@PathVariable("id") long id) {
 
         return ResponseEntity.ok(customerService.getCustomer(id));
     }
 
-    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
+    
     @Operation(summary = "Crear un nuevo cliente")
     @ApiResponse(responseCode = "201", description = "Cliente creado exitosamente")
     @PostMapping
@@ -63,7 +61,7 @@ public class CustomerController {
     }
 
 
-    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
+    
     @Operation(summary = "Actualizar un cliente")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Cliente actualizado exitosamente"),
@@ -75,7 +73,7 @@ public class CustomerController {
         return ResponseEntity.ok(customerService.updateCustomer(customer, id));
     }
 
-    @PreAuthorize("hasAnyAuthority('SCOPE_read', 'SCOPE_write')")
+    
     @Operation(summary = "Eliminar un cliente")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Cliente eliminado exitosamente"),

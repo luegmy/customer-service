@@ -5,7 +5,9 @@ import com.gage.customer.service.exception.CustomerAlreadyExistsException;
 import com.gage.customer.service.exception.NoFoundCustomerException;
 import com.gage.customer.service.mapper.CustomerMapper;
 import com.gage.customer.service.persistence.entity.CustomerEntity;
+import com.gage.customer.service.persistence.entity.RegionEntity;
 import com.gage.customer.service.persistence.repository.CustomerRepository;
+import com.gage.customer.service.persistence.repository.RegionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import java.util.List;
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final RegionRepository regionRepository;
     private final CustomerMapper mapper;
 
     @Override
@@ -36,15 +39,16 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public void createCustomer(CustomerDTO customer) {
         this.getCustomerByNumberId(customer.getNumberId());
-        customerRepository.save(mapper.toCustomerEntity(customer));
+        CustomerEntity customerEntity = mapper.toCustomerEntity(customer);
+        customerEntity.setRegion(this.getRegionEntity(customer.getRegion().getName()));
+        customerRepository.save(customerEntity);
     }
 
     @Override
     public CustomerDTO updateCustomer(CustomerDTO customer, Long id) {
         CustomerEntity customerEntity = this.getCustomerById(id);
         mapper.updateEntityFromDto(customer, customerEntity);
-        customerRepository.save(customerEntity);
-        return mapper.toCustomerDTO(customerEntity);
+        return mapper.toCustomerDTO(customerRepository.save(customerEntity));
     }
 
     @Override
@@ -66,7 +70,12 @@ public class CustomerServiceImpl implements CustomerService {
     private void getCustomerByNumberId(String numberId) {
         customerRepository.findByNumberId(numberId)
                 .ifPresent(customerEntity -> {
-                    throw new CustomerAlreadyExistsException("Customer exists",HttpStatus.CONFLICT);
+                    throw new CustomerAlreadyExistsException("Customer exists", HttpStatus.CONFLICT);
                 });
+    }
+
+    private RegionEntity getRegionEntity(String name) {
+        return regionRepository.findByName(name)
+                .orElseThrow(() -> new RuntimeException("No found region: " + name));
     }
 }

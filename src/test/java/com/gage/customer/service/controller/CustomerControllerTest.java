@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -45,8 +44,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
         when(customerService.findCustomerAll()).thenReturn(List.of(customerDTO));
 
         mockMvc.perform(get("/customers")
-                        .with(SecurityMockMvcRequestPostProcessors.jwt()
-                                .jwt(jwt -> jwt.claim("scope", "read")))
+                        
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(1))
@@ -60,8 +58,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
         when(customerService.getCustomer(1L)).thenReturn(customerDTO);
 
         mockMvc.perform(get("/customers/1")
-                        .with(SecurityMockMvcRequestPostProcessors.jwt()
-                                .jwt(jwt -> jwt.claim("scope", "read")))
+                        
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.numberId").value("10160813"))
@@ -74,8 +71,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
         String jsonRequest = new ObjectMapper().writeValueAsString(customerDTO);
 
         mockMvc.perform(post("/customers")
-                        .with(SecurityMockMvcRequestPostProcessors.jwt()
-                                .jwt(jwt -> jwt.claim("scope", "read")))
+                        
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonRequest))
                 .andExpect(status().isCreated());
@@ -90,8 +86,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
                 .thenReturn(customerDTO);
 
         mockMvc.perform(put("/customers/1")
-                        .with(SecurityMockMvcRequestPostProcessors.jwt()
-                                .jwt(jwt -> jwt.claim("scope", "read")))
+                        
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonRequest))
                 .andExpect(status().isOk())
@@ -104,9 +99,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
 
         doNothing().when(customerService).deleteCustomer(1L);
 
-        mockMvc.perform(delete("/customers/1")
-                .with(SecurityMockMvcRequestPostProcessors.jwt()
-                        .jwt(jwt -> jwt.claim("scope", "read"))))
+        mockMvc.perform(delete("/customers/1"))
                 .andExpect(status().isNoContent());
     }
 
