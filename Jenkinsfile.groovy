@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "jneyralo/customer-service:1.0.0"
-        VERSION = "1.0.0"
+        IMAGE_NAME = "jneyralo/customer-service:2.0.0"
+        VERSION = "2.0.0"
         DOCKERHUB_CREDENTIALS = "DOCKER_HUB_CREDENTIALS"
         BITBUCKET_CREDENTIALS = "BITBUCKET_CREDENTIALS"
     }
@@ -15,7 +15,7 @@ pipeline {
                     echo "Clonando el código desde Bitbucket..."
                 }
                 deleteDir()
-                git branch: 'develop',
+                git branch: 'study/GAGE_M012_securizar_jwt',
                         credentialsId: BITBUCKET_CREDENTIALS,
                         url: 'https://bitbucket.org/luegmy/customer-service.git'
 
@@ -41,7 +41,7 @@ pipeline {
                 script {
                     echo "Levantando servicio en entorno de pruebas..."
                 }
-                sh 'docker-compose up -d --force-recreate'
+                sh 'docker-compose up -d --build --force-recreate'
             }
         }
 
