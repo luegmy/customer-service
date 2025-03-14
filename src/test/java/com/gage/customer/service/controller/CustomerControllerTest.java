@@ -2,12 +2,17 @@ package com.gage.customer.service.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gage.customer.service.CustomerAbstractTest;
+import com.gage.customer.service.config.SecurityConfig;
+import com.gage.customer.service.config.exception.JwtExceptionHandler;
 import com.gage.customer.service.dto.CustomerDTO;
 import com.gage.customer.service.service.CustomerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -23,6 +28,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CustomerController.class)
+@Import(SecurityConfig.class)
+@AutoConfigureMockMvc
 class CustomerControllerTest extends CustomerAbstractTest {
 
     @Autowired
@@ -30,6 +37,9 @@ class CustomerControllerTest extends CustomerAbstractTest {
 
     @MockitoBean
     CustomerService customerService;
+
+    @MockitoBean
+    JwtExceptionHandler jwtExceptionHandler;
 
     private CustomerDTO customerDTO;
 
@@ -43,8 +53,8 @@ class CustomerControllerTest extends CustomerAbstractTest {
 
         when(customerService.findCustomerAll()).thenReturn(List.of(customerDTO));
 
-        mockMvc.perform(get("/customers")
-                        
+        mockMvc.perform(get("/api/customers")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + generateTokenValid())
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(1))
@@ -57,8 +67,8 @@ class CustomerControllerTest extends CustomerAbstractTest {
 
         when(customerService.getCustomer(1L)).thenReturn(customerDTO);
 
-        mockMvc.perform(get("/customers/1")
-                        
+        mockMvc.perform(get("/api/customers/1")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + generateTokenValid())
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.numberId").value("10160813"))
@@ -70,8 +80,8 @@ class CustomerControllerTest extends CustomerAbstractTest {
 
         String jsonRequest = new ObjectMapper().writeValueAsString(customerDTO);
 
-        mockMvc.perform(post("/customers")
-                        
+        mockMvc.perform(post("/api/customers")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + generateTokenValid())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonRequest))
                 .andExpect(status().isCreated());
@@ -85,8 +95,8 @@ class CustomerControllerTest extends CustomerAbstractTest {
         when(customerService.updateCustomer(any(CustomerDTO.class), eq(1L)))
                 .thenReturn(customerDTO);
 
-        mockMvc.perform(put("/customers/1")
-                        
+        mockMvc.perform(put("/api/customers/1")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + generateTokenValid())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonRequest))
                 .andExpect(status().isOk())
@@ -99,8 +109,18 @@ class CustomerControllerTest extends CustomerAbstractTest {
 
         doNothing().when(customerService).deleteCustomer(1L);
 
-        mockMvc.perform(delete("/customers/1"))
+        mockMvc.perform(delete("/api/customers/1")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + generateTokenValid()))
                 .andExpect(status().isNoContent());
     }
 
+    @Test
+    void NoShouldDeleteCustomerByAccessDenied() throws Exception {
+
+        doNothing().when(customerService).deleteCustomer(1L);
+
+        mockMvc.perform(delete("/api/customers/1")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + generateAccessDenied()))
+                .andExpect(status().isForbidden());
+    }
 }

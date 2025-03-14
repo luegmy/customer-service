@@ -3,11 +3,13 @@ package com.gage.customer.service.service;
 import com.gage.customer.service.dto.CustomerDTO;
 import com.gage.customer.service.exception.CustomerAlreadyExistsException;
 import com.gage.customer.service.exception.NoFoundCustomerException;
+import com.gage.customer.service.exception.NoFoundRegionException;
 import com.gage.customer.service.mapper.CustomerMapper;
 import com.gage.customer.service.persistence.entity.CustomerEntity;
 import com.gage.customer.service.persistence.entity.RegionEntity;
 import com.gage.customer.service.persistence.repository.CustomerRepository;
 import com.gage.customer.service.persistence.repository.RegionRepository;
+import com.gage.customer.service.util.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -64,18 +66,18 @@ public class CustomerServiceImpl implements CustomerService {
 
     private CustomerEntity getCustomerById(Long id) {
         return customerRepository.findById(id).orElseThrow(() ->
-                new NoFoundCustomerException("No found customer", HttpStatus.NOT_FOUND));
+                new NoFoundCustomerException(ErrorCode.CUSTOMER_NOT_FOUND, HttpStatus.NOT_FOUND));
     }
 
     private void getCustomerByNumberId(String numberId) {
-        customerRepository.findByNumberId(numberId)
-                .ifPresent(customerEntity -> {
-                    throw new CustomerAlreadyExistsException("Customer exists", HttpStatus.CONFLICT);
-                });
+        customerRepository.findByNumberId(numberId).ifPresent(customerEntity -> {
+            throw new CustomerAlreadyExistsException(ErrorCode.CUSTOMER_ALREADY_EXISTS, HttpStatus.CONFLICT);
+        });
+
     }
 
     private RegionEntity getRegionEntity(String name) {
-        return regionRepository.findByName(name)
-                .orElseThrow(() -> new RuntimeException("No found region: " + name));
+        return regionRepository.findByName(name).orElseThrow(() ->
+                new NoFoundRegionException(ErrorCode.REGION_NOT_FOUND,HttpStatus.NOT_FOUND));
     }
 }
