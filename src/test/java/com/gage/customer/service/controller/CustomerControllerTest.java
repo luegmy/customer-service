@@ -3,9 +3,9 @@ package com.gage.customer.service.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gage.customer.service.CustomerAbstractTest;
 import com.gage.customer.service.config.SecurityConfig;
-import com.gage.customer.service.config.exception.JwtExceptionHandler;
 import com.gage.customer.service.dto.CustomerDTO;
 import com.gage.customer.service.service.CustomerService;
+import com.gage.customer.service.util.JwtUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,13 +14,13 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -39,7 +39,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
     CustomerService customerService;
 
     @MockitoBean
-    JwtExceptionHandler jwtExceptionHandler;
+    JwtUtils jwtUtils;
 
     private CustomerDTO customerDTO;
 
@@ -49,6 +49,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
     }
 
     @Test
+    @WithMockUser(username = "testUser", roles = "ADMIN")
     void shouldListAllCustomers() throws Exception {
 
         when(customerService.findCustomerAll()).thenReturn(List.of(customerDTO));
@@ -63,6 +64,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
     }
 
     @Test
+    @WithMockUser(username = "testUser", roles = "ADMIN")
     void shouldReturnCustomerById() throws Exception {
 
         when(customerService.getCustomer(1L)).thenReturn(customerDTO);
@@ -76,6 +78,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
     }
 
     @Test
+    @WithMockUser(username = "testUser", roles = "ADMIN")
     void shouldCreateCustomer() throws Exception {
 
         String jsonRequest = new ObjectMapper().writeValueAsString(customerDTO);
@@ -88,6 +91,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
     }
 
     @Test
+    @WithMockUser(username = "testUser", roles = "ADMIN")
     void shouldUpdateCustomer() throws Exception {
 
         String jsonRequest = new ObjectMapper().writeValueAsString(customerDTO);
@@ -105,6 +109,7 @@ class CustomerControllerTest extends CustomerAbstractTest {
     }
 
     @Test
+    @WithMockUser(username = "testUser", roles = "ADMIN")
     void shouldDeleteCustomer() throws Exception {
 
         doNothing().when(customerService).deleteCustomer(1L);
@@ -115,12 +120,13 @@ class CustomerControllerTest extends CustomerAbstractTest {
     }
 
     @Test
+    @WithMockUser(username = "testUser", roles = "GUEST")
     void NoShouldDeleteCustomerByAccessDenied() throws Exception {
 
         doNothing().when(customerService).deleteCustomer(1L);
 
         mockMvc.perform(delete("/api/customers/1")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + generateAccessDenied()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + generateTokenValid()))
                 .andExpect(status().isForbidden());
     }
 }

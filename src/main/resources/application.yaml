@@ -15,7 +15,9 @@ spring:
 
 jwt:
   secret:
-    key: 34E1MkzXkl0dkZ23IEpk1xnBncCJ4j3IZOrQw82atZPMU96VRXHfnsb2K+SSHEaMA
+    key: 34E1MkzXkl0dkZ23IEpk1xnBncCJ4j3IZOrQw82atZPMU96VRXHfnsb2K+SSHEaM
+  user:
+    generator: AUTH0_BACKEND
 
 server:
   port: 8082
