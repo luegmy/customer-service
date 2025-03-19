@@ -4,6 +4,7 @@ import com.gage.customer.service.CustomerAbstractTest;
 import com.gage.customer.service.dto.CustomerDTO;
 import com.gage.customer.service.exception.CustomerAlreadyExistsException;
 import com.gage.customer.service.exception.NoFoundCustomerException;
+import com.gage.customer.service.exception.NoFoundRegionException;
 import com.gage.customer.service.mapper.CustomerMapper;
 import com.gage.customer.service.persistence.entity.CustomerEntity;
 import com.gage.customer.service.persistence.entity.RegionEntity;
@@ -75,6 +76,16 @@ class CustomerServiceTest extends CustomerAbstractTest {
     }
 
     @Test
+    void findCustomerByRegionId_WhenRegionNoExists_ThenShouldReturnException() {
+
+        NoFoundRegionException exception = assertThrows(NoFoundRegionException.class, () ->
+                customerService.createCustomer(customerDTO));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        verify(customerRepository, never()).save(any(CustomerEntity.class));
+    }
+
+    @Test
     void findCustomerAll_WhenCustomerExists_ThenShouldReturnListCustomer() {
         when(customerRepository.findAll()).thenReturn(List.of(customerEntity));
         when(mapper.toCustomerDTO(any(CustomerEntity.class))).thenReturn(customerDTO);
@@ -84,6 +95,20 @@ class CustomerServiceTest extends CustomerAbstractTest {
         assertNotNull(list);
         assertEquals(1, list.size());
         verify(customerRepository, times(1)).findAll();
+        verify(mapper, times(1)).toCustomerDTO(any(CustomerEntity.class));
+    }
+
+    @Test
+    void getCustomerById_WhenCustomerExists_ThenShouldReturnCustomer() {
+        Long idCustomer = 1L;
+
+        when(customerRepository.findById(idCustomer)).thenReturn(Optional.of(customerEntity));
+        when(mapper.toCustomerDTO(any(CustomerEntity.class))).thenReturn(customerDTO);
+
+        CustomerDTO customer = customerService.getCustomer(idCustomer);
+
+        assertNotNull(customer);
+        verify(customerRepository, times(1)).findById(idCustomer);
         verify(mapper, times(1)).toCustomerDTO(any(CustomerEntity.class));
     }
 
@@ -102,6 +127,8 @@ class CustomerServiceTest extends CustomerAbstractTest {
         verify(mapper, times(1)).toCustomerDTO(any(CustomerEntity.class));
     }
 
+
+
     @Test
     void updateCustomer_WhenCustomerExists_ThenShouldUpdateCustomer() {
         when(customerRepository.findById(anyLong())).thenReturn(Optional.of(customerEntity));
@@ -112,7 +139,7 @@ class CustomerServiceTest extends CustomerAbstractTest {
 
         assertNotNull(result);
         assertEquals("10160813", result.getNumberId());
-        verify(customerRepository,times(1)).findById(anyLong());
+        verify(customerRepository, times(1)).findById(anyLong());
         verify(customerRepository, times(1)).save(any(CustomerEntity.class));
     }
 
@@ -121,11 +148,12 @@ class CustomerServiceTest extends CustomerAbstractTest {
         when(customerRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         NoFoundCustomerException exception = assertThrows(NoFoundCustomerException.class,
-                () -> customerService.updateCustomer(customerDTO,1L));
+                () -> customerService.updateCustomer(customerDTO, 1L));
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
         verify(customerRepository, never()).save(any(CustomerEntity.class));
     }
+
 
     @Test
     void deleteCustomer_WhenCustomerExists_ThenShouldDeleteCustomer() {
@@ -134,8 +162,8 @@ class CustomerServiceTest extends CustomerAbstractTest {
 
         customerService.deleteCustomer(1L);
 
-        verify(customerRepository,times(1)).findById(1L);
-        verify(customerRepository,times(1)).deleteById(1L);
+        verify(customerRepository, times(1)).findById(1L);
+        verify(customerRepository, times(1)).deleteById(1L);
     }
 
     @Test
