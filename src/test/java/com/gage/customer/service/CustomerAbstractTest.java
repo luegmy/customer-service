@@ -1,13 +1,11 @@
 package com.gage.customer.service;
 
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -15,6 +13,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 public abstract class CustomerAbstractTest {
@@ -28,23 +27,15 @@ public abstract class CustomerAbstractTest {
   }
 
   public String generateTokenValid() {
-    return Jwts.builder()
-            .setSubject("testUser")
-            .claim("authorities", List.of("ROLE_USER", "read", "create", "update"))
-            .setIssuedAt(new Date())
-            .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
-            .signWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode("34E1MkzXkl0dkZ23IEpk1xnBncCJ4j3IZOrQw82atZPMU96VRXHfnsb2K+SSHEaM")), SignatureAlgorithm.HS256)
-            .compact();
-  }
-
-  public String generateAccessDenied() {
-    return Jwts.builder()
-            .setSubject("testUser")
-            .claim("authorities", List.of("ROLE_GUEST", "read", "create", "update"))
-            .setIssuedAt(new Date())
-            .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
-            .signWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode("34E1MkzXkl0dkZ23IEpk1xnBncCJ4j3IZOrQw82atZPMU96VRXHfnsb2K+SSHEaM")), SignatureAlgorithm.HS256)
-            .compact();
+    return JWT.create()
+            .withIssuer("authUser")
+            .withSubject("testUser")
+            .withClaim("authorities", List.of("ADMIN"))
+            .withIssuedAt(new Date())
+            .withExpiresAt(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
+            .withJWTId(UUID.randomUUID().toString())
+            .withNotBefore(new Date(System.currentTimeMillis()))
+            .sign(Algorithm.HMAC256("mysecret"));
   }
 
   private String getJsonFromPath(String pathJson) throws Exception {

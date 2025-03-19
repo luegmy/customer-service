@@ -1,7 +1,7 @@
 services:
   customer-service:
     build: .
-    image: jneyralo/customer-service:2.0.0
+    image: jneyralo/customer-service:2.1.0
     container_name: app-customer
     restart: always
     environment:
