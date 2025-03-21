@@ -2,10 +2,15 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "jneyralo/customer-service:1.0.0"
-        VERSION = "1.0.0"
+        IMAGE_NAME = "jneyralo/customer-service:1.0.1"
+        VERSION = "1.0.1"
         DOCKERHUB_CREDENTIALS = "DOCKER_HUB_CREDENTIALS"
         BITBUCKET_CREDENTIALS = "BITBUCKET_CREDENTIALS"
+        KUBE_CONFIG = credentials('KUBE_CONFIG')
+    }
+
+    tools {
+        maven 'maven' // Usa la versión configurada en Jenkins
     }
 
     stages {
@@ -15,7 +20,7 @@ pipeline {
                     echo "Clonando el código desde Bitbucket..."
                 }
                 deleteDir()
-                git branch: 'develop',
+                git branch: 'study/GAGE_D002_modificar_imagen_para_k8s',
                         credentialsId: BITBUCKET_CREDENTIALS,
                         url: 'https://bitbucket.org/luegmy/customer-service.git'
 
@@ -68,7 +73,7 @@ pipeline {
 
         stage('Release to Bitbucket') {
             when {
-                expression { return env.BRANCH_NAME == 'develop' || env.GIT_BRANCH == 'develop' || env.GIT_BRANCH == 'origin/develop' }
+                expression { return env.BRANCH_NAME == 'study/GAGE_D002_modificar_imagen_para_k8s' || env.GIT_BRANCH == 'study/GAGE_D002_modificar_imagen_para_k8s' || env.GIT_BRANCH == 'origin/study/GAGE_D002_modificar_imagen_para_k8s' }
             }
             steps {
                 script {
@@ -82,6 +87,17 @@ pipeline {
                         git push https://$GIT_USER:$GIT_PASS@bitbucket.org/luegmy/customer-service.git release-v$VERSION
                     '''
                 }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                script {
+                    echo "Desplegando en Kubernetes..."
+                }
+                sh '''
+                    kubectl apply -f k8s/customer-service.yaml --kubeconfig=$KUBE_CONFIG
+                '''
             }
         }
     }
