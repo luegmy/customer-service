@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: customer-service
+  cloud:
+    config:
+      uri: http://app-config:8888
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://app-discovery:8761/eureka/
+  instance:
+    instance-id : ${spring.application.name}:${random.uuid}
+server:
+  port: 0

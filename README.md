@@ -1,146 +1,152 @@
-# Customer Service API #
+# 🚀 Customer Service API
 
-### Descripción ###
-La API Customer Service es un servicio RESTful que gestiona la información de los clientes. 
-Actualmente, en su versión 2.1.0, requiere autenticación mediante JWT (mediante otra implmentacion)
+## 📌 Descripción
+La **Customer Service API** es un servicio RESTful para la gestión de clientes. Actualmente en su versión **2.2.0**.
 
-### Tecnologías utilizadas ###
+---  
+## 📌 Versiones
+🔹 **v1.0.0:** CRUD, Swagger, Clean Code, Flyway y pruebas unitarias.  
+🔹 **v2.0.0:** Implementación de **JWT**.  
+🔹 **v2.1.0:** Seguridad mejorada con **JWT Java**.  
+🔹 **v2.2.0:** Implementación de **Config Server**, **Eureka** como Discovery, **API Gateway**.
 
-* Java 17
-* Spring Boot 3.4.2
-* Spring Web
-* Spring Data JPA
-* Spring Security
-* JWT
-* Maven 
-* MySQL
-* Flyway
-* Mapstruct
-* Docker
-* Jenkins
-* Swagger (Springdoc OpenAPI)
+🔜 **Próxima versión:** OAuth2, aplicar el patron estrategy para los tipos de autenticacion,  despliegue en **Azure DevOps** y **K3s**
+, aunque ya se realizo se aplicara en esta nueva version.
 
-### Instalación y Ejecución ###
-#### Prerrequisitos ####
+---  
+## 🌿 Ramas del Proyecto
+Cada rama representa una tarea específica dentro del desarrollo del proyecto:  
+🔹 `study/GAGE_M001_gestion_customer` → Implementación del CRUD de clientes.  
+🔹 `study/GAGE_M004_securizar_customer` → Seguridad inicial en la API.  
+🔹 `study/GAGE_M007_dockerizar_customer` → Contenerización con **Docker**.  
+🔹 `study/GAGE_M008_documentar_customer` → Integración de **Swagger** para documentación.  
+🔹 `study/GAGE_M009_securizar_oauth2` → Configuración inicial de **OAuth2**.  
+🔹 `study/GAGE_M010_clean_code` → Aplicación de principios de **Clean Code**.  
+🔹 `study/GAGE_M011_versionar_db` → Versionado de base de datos con **Flyway**.  
+🔹 `study/GAGE_M012_securizar_jwt` → Implementación de **JWT** para autenticación.  
+🔹 `study/GAGE_D001_entrega_continua` → Configuración de despliegue con **Jenkins**.
 
-* Tener instalado Docker
-* Tener instalado MySQL 
-* Tener JDK 17 y Maven instalados
-* Tener clonado el servicio spring-security (https://bitbucket.org/luegmy/spring-security/src/develop/)
-```
-git clone https://bitbucket.org/luegmy/spring-security.git
-cd spring-security
-git checkout tags release-v1.1.0
-```
+🔹 `study/GAGE_C002_configurar_discovery_client` → Configuración de **Config Server** y **Eureka** como Discovery.
 
-```
-mvn clean package -DskipTests
-```
-```
-java -jar target/security-2.1.0.jar
-```
+---  
+## 🛠️ Tecnologías Utilizadas
+✅ **Java 17**  
+✅ **Spring Boot 3.4.2** (Spring Web, Spring Data JPA, Spring Security, Spring Cloud)  
+✅ **Maven**  
+✅ **MySQL**  
+✅ **Flyway** (versionado de base de datos)  
+✅ **MapStruct** (mapeo de entidades y DTOs)  
+✅ **Swagger (Springdoc OpenAPI)** (documentación de la API)  
+✅ **Docker** (contenedorización)  
+✅ **Jenkins** (CI/CD)  
+✅ **JUnit & Mockito** (pruebas unitarias)  
+✅ **SpotBugs & PMD** (análisis de código estático y Clean Code)
 
-### Clonar el repositorio ###
-```
-git clone https://bitbucket.org/luegmy/customer-service.git
-cd customer-service 
-git checkout tags release-v2.1.0
-```
+---  
+## 🏛️ Arquitectura
 
-### Configurar la base de datos ###
-Instalar MySQL en tu sistema en Windows
-- Descarga e instala MySQL Installer. https://dev.mysql.com/downloads/installer/
-- Configura el servicio MySQL Server.  
+La arquitectura de la **Customer Service API** está basada en **microservicios** que se comunican entre sí para una mayor escalabilidad y flexibilidad. Los componentes principales son:
 
-Crear mediante docker-compose
-```
-services:
-  db:
-    image: mysql:8
-    container_name: mysql-db
-    restart: always
-    environment:
-      MYSQL_ROOT_PASSWORD: tu_password
-    volumes:
-      - mysql_data:/var/lib/mysql
-    ports:
-      - "3306:3306"
-    networks:
-      - mi_red_compartida
-volumes:
-  mysql_data:
-    name: mysql_data
-networks:
-  mi_red_compartida:
-    external: true
-```
-La API se encargará de crear la base de datos y las tablas necesarias, por el versionado de la bd con Flyway
-Actualizar el archivo application.yml con los datos de conexión de MySQL:
-```
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/bd_customer
-    username: tu_usuario
-    password: tu_password
-```
-### Construir la aplicación ###
-```
-mvn clean package -DskipTests
-```
+- **Customer Service:** Servicio que gestiona la información de los clientes.
+- **Auth Service:** Servicio responsable de la autenticación mediante JWT.
+- **API Gateway:** Enruta las solicitudes entrantes y realiza balanceo de carga entre los microservicios.
+- **Config Service:** Servicio centralizado que gestiona la configuración compartida entre todos los microservicios.
+- **Discovery Service (Eureka):** Facilita el descubrimiento de servicios, permitiendo que los microservicios se registren y encuentren entre sí.
 
-### Ejecutar la aplicación ###
-```
-java -jar target/customer-service-2.1.0.jar
-```
-### Documentación API ###
-La API expone sus endpoints en su documentación en Swagger:
-* URL: http://localhost:8082/swagger-ui.html
+### Flujo de Comunicación:
+1. **API Gateway** realiza balanceo de carga y proporciona un punto único de entrada para los clientes. recibe las solicitudes externas y las enruta al microservicio correspondiente (por ejemplo, Customer Service).
+2. Los microservicios se comunican entre sí usando **Eureka** para el descubrimiento y registro de servicios.
+3. **Auth Service** maneja la generación de JWT para la autenticación y autorización de los usuarios.
+4. La configuración de todos los microservicios está centralizada en **Config Service**, lo que garantiza que todos los servicios usen configuraciones consistentes.
 
-### Despliegue con Jenkins ###
-Crear mediante docker-compose el Jenkins
-```
-services:
-  jenkins:
-    build: .
-    container_name: jenkins
-    restart: always
-    user: root
-    privileged: true
-    ports:
-      - "9090:8080"
-      - "50000:50000"
-    volumes:
-      - jenkins_home:/var/jenkins_home
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./plugins.txt:/usr/share/jenkins/ref/plugins.txt
-    environment:
-      - JENKINS_OPTS="--prefix=/jenkins"
-    entrypoint: >
-      sh -c "jenkins-plugin-cli --plugin-file /usr/share/jenkins/ref/plugins.txt &&
-             /usr/local/bin/jenkins.sh"
-    networks:
-      - jenkins_network
-
-volumes:
-  jenkins_home:
-
-networks:
-  jenkins_network:
-```
-En un archivo plugins.txt colocar los plugins necesarios:
-```
-git
-blueocean
-pipeline-stage-view
-docker-plugin
-job-dsl
-workflow-aggregator
-bitbucket
-```
+### Características adicionales:
+- **Escalabilidad:** Los microservicios pueden escalarse independientemente según la carga de trabajo.
+- **Alta disponibilidad:** Los servicios pueden ser desplegados en múltiples instancias para mejorar la disponibilidad y resiliencia.
+- **Seguridad:** El sistema utiliza **JWT** para asegurar que solo los usuarios autorizados puedan acceder a los recursos.
 
 
-### Contacto ###
-Desarrollado por Jhonny Neyra Lopez
-Correo: luegmy@gmail.com
+---  
+## ⚙️ Instalación y Ejecución
+### 🔹 Prerrequisitos
+🔸 **Docker** instalado.  
+🔸 **MySQL** configurado con la base de datos `bd_customer`.  
+🔸 **JDK 17** y **Maven** instalados.  
+🔸 **Jenkins** configurado para la integración continua (opcional).
 
-Este README se actualizará en futuras versiones para incluir autenticación y seguridad con Oauth 2.0.
+### 🔹 Clonar el Repositorio
+```sh  
+git clone https://bitbucket.org/luegmy/customer-service.git  
+cd customer-service  
+```
+
+### 🔹 Configuración de la Base de Datos
+Crear la base de datos en MySQL:
+```sql  
+CREATE DATABASE bd_customer;  
+```
+Actualizar `application.yml`:
+```yaml  
+spring:  
+  datasource:  
+    url: jdbc:mysql://localhost:3306/bd_customer  
+    username: root  
+    password: tu_password  
+```
+
+### 🔹 Construcción y Ejecución
+#### 🏗️ Compilar la Aplicación
+```sh  
+mvn clean package -DskipTests  
+```
+#### 🚀 Ejecutar la Aplicación
+```sh  
+java -jar target/customer-service-2.2.0.jar  
+```
+
+---  
+## 📖 Documentación de la API
+📝 Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/api/customers/swagger-ui/index.html)
+
+---  
+## 📦 Despliegue con Docker
+### 🔹 Construcción de la Imagen
+```sh  
+docker build -t jneyralo/customer-service:2.2.0 .  
+```
+### 🔹 Ejecutar con Docker
+```sh  
+docker run -d -p 8080:8080 --name customer-service jneyralo/customer-service:2.2.0  
+```
+### 🔹 Uso de Docker Compose
+```sh  
+docker-compose up -d  
+```
+
+---  
+## 🔄 Pipeline de CI/CD
+✔️ **Pruebas unitarias** con JUnit y Mockito.  
+✔️ **Generación de la imagen Docker**.  
+✔️ **Subida de la imagen a Docker Hub**.  
+✔️ **Versionado del tag en Bitbucket**.
+
+---  
+## ✅ Pruebas
+Ejecutar pruebas unitarias:
+```sh  
+mvn test  
+```
+
+---  
+## 🛤️ Roadmap
+🟢 [ ] Implementar **OAuth2**.  
+🟢 [ ] Despliegue en **Azure DevOps**.  
+🟢 [ ] Despliegue en **K3s** (simulación de Kubernetes).  
+🟢 [ ] Integración con **Kafka** para eventos de clientes.
+
+---  
+## 📬 Contacto
+👤 **Desarrollado por:** Jhonny Neyra López  
+📧 Email: luegmy@gmail.com
+
+---
+

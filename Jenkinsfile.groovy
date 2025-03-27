@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "jneyralo/customer-service:2.1.0"
-        VERSION = "2.1.0"
+        IMAGE_NAME = "jneyralo/customer-service:2.2.0"
+        VERSION = "2.2.0"
         DOCKERHUB_CREDENTIALS = "DOCKER_HUB_CREDENTIALS"
         BITBUCKET_CREDENTIALS = "BITBUCKET_CREDENTIALS"
     }
@@ -78,6 +78,15 @@ pipeline {
                     sh '''
                         git config --global user.email "luegmy@gmail.com"
                         git config --global user.name "Jhonny Neyra Lopez"
+                        # Verificar si el tag ya existe en el repositorio remoto
+                        
+                       # Verificar si el tag existe en el remoto
+                        if git ls-remote --tags https://$GIT_USER:$GIT_PASS@bitbucket.org/luegmy/customer-service.git | grep -q refs/tags/release-v$VERSION; then
+                            echo "Tag release-v$VERSION ya existe. Eliminando..."
+                            git push --delete https://$GIT_USER:$GIT_PASS@bitbucket.org/luegmy/customer-service.git release-v$VERSION
+                            git tag -d release-v$VERSION  # 🔹 Eliminar el tag localmente también
+                        fi
+                        
                         git tag -a release-v$VERSION -m "Release v$VERSION generado por Jenkins"
                         git push https://$GIT_USER:$GIT_PASS@bitbucket.org/luegmy/customer-service.git release-v$VERSION
                     '''
