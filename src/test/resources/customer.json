@@ -1,0 +1,11 @@
+{
+  "numberId": "10160813",
+  "firstName": "Juan",
+  "lastName": "Pérez",
+  "email": "juan.perez@example.com",
+  "photoUrl": "https://example.com/photos/juan.jpg",
+  "state": "Perú",
+  "region": {
+    "name": "Latinoamérica"
+  }
+}
