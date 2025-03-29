@@ -1,0 +1,144 @@
+trigger:
+  branches:
+    include:
+      - main
+
+variables:
+  IMAGE_NAME: "jneyralo/customer-service"
+  VERSION: "2.2.0"
+  JAR_NAME: "customer-service-2.2.0.jar"
+  DOCKERHUB_CREDENTIALS: "DOCKER_HUB_SERVICE_CONNECTION"
+
+pool:
+  name: "gage pool"
+
+stages:
+  - stage: Test
+    jobs:
+      - job: RunTests
+        steps:
+          - checkout: self
+            persistCredentials: true
+            displayName: "⬇️ Descargar código fuente"
+
+          - script: |
+              echo "Ejecutando pruebas unitarias..."
+              mvn clean test
+            displayName: "🧪 Ejecutar pruebas unitarias"
+
+  - stage: Build
+    dependsOn: Test
+    jobs:
+      - job: Build
+        steps:
+          - checkout: self
+            persistCredentials: true
+            displayName: "⬇️ Descargar código fuente"
+
+          - script: |
+              echo "Verificando Maven y Java..."
+              mvn -version
+              java -version
+            displayName: "🔍 Verificar versiones de Maven y Java"
+
+          - script: |
+              echo "Compilando la aplicación y generando el .jar..."
+              mvn clean package -DskipTests
+            displayName: "📦 Build Maven Project"
+
+          - script: |
+              echo "Contenido de la carpeta target:"
+              ls -lah target/
+            displayName: "🔍 Verificar archivos generados"
+
+          - script: |
+              if [ ! -f "target/$(JAR_NAME)" ]; then
+                echo "❌ ERROR: El archivo .jar no se generó correctamente."
+                exit 1
+              fi
+            displayName: "✅ Validar existencia del .jar"
+
+          - task: PublishBuildArtifacts@1
+            inputs:
+              pathToPublish: "$(Build.SourcesDirectory)/target/$(JAR_NAME)"
+              artifactName: "drop"
+            displayName: "📦 Publicar .jar como artefacto"
+
+  - stage: DockerBuildAndPush
+    dependsOn: Build
+    jobs:
+      - job: BuildDocker
+        steps:
+          - task: DownloadBuildArtifacts@0
+            inputs:
+              artifactName: "drop"
+              downloadPath: "$(Build.SourcesDirectory)/target"
+            displayName: "⬇️ Descargar artefacto .jar"
+
+          - script: |
+              echo "🔍 Verificando existencia del .jar antes de Docker build..."
+              ls -lah $(Build.SourcesDirectory)/target/
+            displayName: "✅ Validar existencia del .jar"
+
+          - task: Docker@2
+            inputs:
+              command: "buildAndPush"
+              containerRegistry: "$(DOCKERHUB_CREDENTIALS)"
+              repository: "$(IMAGE_NAME)"
+              tags: "$(VERSION),latest"
+              buildContext: "$(Build.SourcesDirectory)"
+              arguments: "--build-arg JAR_NAME=$(JAR_NAME)"
+            displayName: "🐳 Build & Push Docker Image"
+
+  - stage: ReleaseToBitbucket
+    condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'develop'))
+    jobs:
+      - job: CreateTag
+        steps:
+          - script: |
+              echo "✅ Verificando credenciales de Bitbucket"
+              echo "Usuario de Bitbucket: $(BITBUCKET_USERNAME)"
+              echo "App Password: $(BITBUCKET_APP_PASSWORD)"
+            displayName: "🔍 Verificar Variables de Bitbucket"
+
+          - checkout: self
+            persistCredentials: true
+            displayName: "⬇️ Descargar código fuente"
+
+          - script: |
+              git config --global user.email "luegmy@gmail.com"
+              git config --global user.name "Jhonny Neyra Lopez"
+
+              # Configurar el remote con usuario y app password
+              git remote set-url origin https://$(BITBUCKET_USERNAME):$(BITBUCKET_APP_PASSWORD)@bitbucket.org/luegmy/customer-service.git
+
+              git fetch --tags
+              if git rev-parse "release-v$(VERSION)" >/dev/null 2>&1; then
+                echo "⚠️ Tag release-v$(VERSION) ya existe. Eliminándolo..."
+                git tag -d release-v$(VERSION)
+                git push origin :refs/tags/release-v$(VERSION)
+              fi
+              
+              git tag -a release-v$(VERSION) -m "Release v$(VERSION) generado por Azure DevOps"
+              git push origin release-v$(VERSION)
+            displayName: "🏷️ Crear o actualizar Tag en Bitbucket"
+
+  - stage: DeployToK3s
+    dependsOn: DockerBuildAndPush
+    jobs:
+      - job: Deploy
+        steps:
+          - script: |
+              echo "✅ Verificando conexión con K3s"
+              kubectl get nodes
+            displayName: "🔍 Verificar conexión con K3s"
+
+          - script: |
+              echo "🚀 Desplegando en K3s..."
+              kubectl apply -f k3s/customer-service.yaml
+            displayName: "📦 Aplicar Manifests en K3s"
+
+          - script: |
+              echo "✅ Verificando el despliegue..."
+              kubectl get pods -n gage
+            displayName: "🔍 Verificar Pods"

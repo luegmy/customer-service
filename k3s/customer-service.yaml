@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-service
+  namespace: gage
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: customer-service
+  template:
+    metadata:
+      labels:
+        app: customer-service
+    spec:
+      containers:
+        - name: app-customer
+          image: docker.io/jneyralo/customer-service:2.2.0
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://mysql:3306/bd_customer"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "root"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "gage2505"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customer-service
+  namespace: gage
+spec:
+  selector:
+    app: customer-service
+  ports:
+    - protocol: TCP
+      port: 80          # Puerto del servicio dentro del cluster
+      targetPort: 8082  # Puerto donde corre la app dentro del contenedor
+      nodePort: 30082   # Puerto accesible desde tu máquina
+  type: NodePort        # Exponer en un puerto accesible desde tu host
+
+
+
