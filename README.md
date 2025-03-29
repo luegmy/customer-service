@@ -38,7 +38,9 @@ Cada rama representa una tarea específica dentro del desarrollo del proyecto:
 ✅ **MapStruct** (mapeo de entidades y DTOs)  
 ✅ **Swagger (Springdoc OpenAPI)** (documentación de la API)  
 ✅ **Docker** (contenedorización)  
-✅ **Jenkins** (CI/CD)  
+✅ **Jenkins** (CI)    
+✅ **Azure DevOps** (CI/CD)    
+✅ **K3s** (despliegue de aplicaciones)  
 ✅ **JUnit & Mockito** (pruebas unitarias)  
 ✅ **SpotBugs & PMD** (análisis de código estático y Clean Code)
 
@@ -71,7 +73,8 @@ La arquitectura de la **Customer Service API** está basada en **microservicios*
 🔸 **Docker** instalado.  
 🔸 **MySQL** configurado con la base de datos `bd_customer`.  
 🔸 **JDK 17** y **Maven** instalados.  
-🔸 **Jenkins** configurado para la integración continua (opcional).
+🔸 **Jenkins** configurado para la integración continua (opcional).   
+🔸 **Azure DevOps** configurado para la integración continua y despliegue continuo (opcional).
 
 ### 🔹 Clonar el Repositorio
 ```sh  
@@ -117,17 +120,14 @@ docker build -t jneyralo/customer-service:2.2.0 .
 ```sh  
 docker run -d -p 8080:8080 --name customer-service jneyralo/customer-service:2.2.0  
 ```
-### 🔹 Uso de Docker Compose
-```sh  
-docker-compose up -d  
-```
 
 ---  
 ## 🔄 Pipeline de CI/CD
 ✔️ **Pruebas unitarias** con JUnit y Mockito.  
 ✔️ **Generación de la imagen Docker**.  
 ✔️ **Subida de la imagen a Docker Hub**.  
-✔️ **Versionado del tag en Bitbucket**.
+✔️ **Versionado del tag en Bitbucket**.    
+✔️ **Despliegue de aplicaciones**.
 
 ---  
 ## ✅ Pruebas
@@ -138,10 +138,8 @@ mvn test
 
 ---  
 ## 🛤️ Roadmap
-🟢 [ ] Implementar **OAuth2**.  
-🟢 [ ] Despliegue en **Azure DevOps**.  
-🟢 [ ] Despliegue en **K3s** (simulación de Kubernetes).  
-🟢 [ ] Integración con **Kafka** para eventos de clientes.
+🟢 [ ] Implementar **OAuth2**.
+🟢 [ ] Integración con **Kafka** para eventos de ordenes e inventario.
 
 ---  
 ## 📬 Contacto
