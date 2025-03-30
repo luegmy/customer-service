@@ -36,14 +36,15 @@ stages:
             displayName: "⬇️ Descargar código fuente"
 
           - script: |
+              echo "Verificando Maven y Java..."
+              mvn -version
+              java -version
+            displayName: "🔍 Verificar versiones de Maven y Java"
+
+          - script: |
               echo "Compilando la aplicación y generando el .jar..."
               mvn clean package -DskipTests
             displayName: "📦 Build Maven Project"
-
-          - script: |
-              echo "Contenido de la carpeta target:"
-              ls -lah target/
-            displayName: "🔍 Verificar archivos generados"
 
           - task: PublishBuildArtifacts@1
             inputs:
@@ -59,19 +60,19 @@ stages:
           - task: DownloadBuildArtifacts@0
             inputs:
               artifactName: "drop"
-              downloadPath: "$(Build.ArtifactStagingDirectory)/drop"
+              downloadPath: "$(Build.ArtifactStagingDirectory)"
             displayName: "⬇️ Descargar artefacto .jar"
 
           - script: |
-              echo "📂 Moviendo el .jar a target/"
-              mkdir -p $(Build.SourcesDirectory)/target
-              cp $(Build.ArtifactStagingDirectory)/drop/$(JAR_NAME) $(Build.SourcesDirectory)/target/
-            displayName: "🚚 Mover .jar a target/"
+              echo "🔍 Verificando archivos descargados..."
+              ls -lah $(Build.ArtifactStagingDirectory)
+            displayName: "✅ Validar existencia del .jar"
 
           - script: |
-              echo "🔍 Verificando existencia del .jar antes de Docker build..."
-              ls -lah $(Build.SourcesDirectory)/target/
-            displayName: "✅ Validar existencia del .jar"
+              echo "Moviendo el .jar a la carpeta target..."
+              mkdir -p $(Build.SourcesDirectory)/target
+              mv $(Build.ArtifactStagingDirectory)/customer-service-2.2.0.jar $(Build.SourcesDirectory)/target/
+            displayName: "📂 Mover .jar a la carpeta target"
 
           - task: Docker@2
             inputs:
@@ -88,12 +89,6 @@ stages:
     jobs:
       - job: CreateTag
         steps:
-          - script: |
-              echo "✅ Verificando credenciales de Bitbucket"
-              echo "Usuario de Bitbucket: $(BITBUCKET_USERNAME)"
-              echo "App Password: $(BITBUCKET_APP_PASSWORD)"
-            displayName: "🔍 Verificar Variables de Bitbucket"
-
           - checkout: self
             persistCredentials: true
             displayName: "⬇️ Descargar código fuente"
@@ -101,8 +96,6 @@ stages:
           - script: |
               git config --global user.email "luegmy@gmail.com"
               git config --global user.name "Jhonny Neyra Lopez"
-
-              # Configurar el remote con usuario y app password
               git remote set-url origin https://$(BITBUCKET_USERNAME):$(BITBUCKET_APP_PASSWORD)@bitbucket.org/luegmy/customer-service.git
 
               git fetch --tags
