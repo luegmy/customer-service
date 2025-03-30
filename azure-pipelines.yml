@@ -13,7 +13,21 @@ pool:
   name: "gage pool"
 
 stages:
+  - stage: Test
+    jobs:
+      - job: RunTests
+        steps:
+          - checkout: self
+            persistCredentials: true
+            displayName: "⬇️ Descargar código fuente"
+
+          - script: |
+              echo "Ejecutando pruebas unitarias..."
+              mvn clean test
+            displayName: "🧪 Ejecutar pruebas unitarias"
+
   - stage: Build
+    dependsOn: Test
     jobs:
       - job: Build
         steps:
