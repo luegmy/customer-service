@@ -42,8 +42,9 @@ stages:
             displayName: "🔍 Verificar versiones de Maven y Java"
 
           - script: |
-              echo "Compilando la aplicación y generando el .jar..."
-              mvn clean package -DskipTests
+              echo "🔄 Limpiando caché y recompilando..."
+              rm -rf target/
+              mvn clean package -DskipTests -U
             displayName: "📦 Build Maven Project"
 
           - script: |
@@ -91,7 +92,7 @@ stages:
             displayName: "🐳 Build & Push Docker Image"
 
   - stage: ReleaseToBitbucket
-    condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'develop'))
+    condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'main'))
     jobs:
       - job: CreateTag
         steps:
