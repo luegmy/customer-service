@@ -36,28 +36,14 @@ stages:
             displayName: "⬇️ Descargar código fuente"
 
           - script: |
-              echo "Verificando Maven y Java..."
-              mvn -version
-              java -version
-            displayName: "🔍 Verificar versiones de Maven y Java"
-
-          - script: |
-              echo "🔄 Limpiando caché y recompilando..."
-              rm -rf target/
-              mvn clean package -DskipTests -U
+              echo "Compilando la aplicación y generando el .jar..."
+              mvn clean package -DskipTests
             displayName: "📦 Build Maven Project"
 
           - script: |
               echo "Contenido de la carpeta target:"
               ls -lah target/
             displayName: "🔍 Verificar archivos generados"
-
-          - script: |
-              if [ ! -f "target/$(JAR_NAME)" ]; then
-                echo "❌ ERROR: El archivo .jar no se generó correctamente."
-                exit 1
-              fi
-            displayName: "✅ Validar existencia del .jar"
 
           - task: PublishBuildArtifacts@1
             inputs:
@@ -73,8 +59,14 @@ stages:
           - task: DownloadBuildArtifacts@0
             inputs:
               artifactName: "drop"
-              downloadPath: "$(Build.SourcesDirectory)/target"
+              downloadPath: "$(Build.ArtifactStagingDirectory)/drop"
             displayName: "⬇️ Descargar artefacto .jar"
+
+          - script: |
+              echo "📂 Moviendo el .jar a target/"
+              mkdir -p $(Build.SourcesDirectory)/target
+              cp $(Build.ArtifactStagingDirectory)/drop/$(JAR_NAME) $(Build.SourcesDirectory)/target/
+            displayName: "🚚 Mover .jar a target/"
 
           - script: |
               echo "🔍 Verificando existencia del .jar antes de Docker build..."
