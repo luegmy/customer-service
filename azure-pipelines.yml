@@ -72,7 +72,7 @@ stages:
           - task: DownloadBuildArtifacts@0
             inputs:
               artifactName: "drop"
-              downloadPath: "$(Build.SourcesDirectory)"
+              downloadPath: "$(Build.SourcesDirectory)/target"
             displayName: "⬇️ Descargar artefacto .jar"
 
           - script: |
