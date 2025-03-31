@@ -71,7 +71,7 @@ stages:
           - script: |
               echo "Moviendo el .jar a la carpeta target..."
               mkdir -p $(Build.SourcesDirectory)/target
-              mv $(Build.ArtifactStagingDirectory)/customer-service-2.2.0.jar $(Build.SourcesDirectory)/target/
+              mv $(Build.ArtifactStagingDirectory)/drop/customer-service-2.2.0.jar $(Build.SourcesDirectory)/target/
             displayName: "📂 Mover .jar a la carpeta target"
 
           - task: Docker@2
